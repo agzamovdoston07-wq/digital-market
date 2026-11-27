@@ -22,13 +22,9 @@
             padding: 16px;
             user-select: none;
         }
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+        .header { text-align: center; margin-bottom: 20px; }
         .header h2 { margin: 0; font-size: 22px; }
         .header p { margin: 5px 0 0; color: var(--hint-color); font-size: 13px; }
-        
         .tabs {
             display: flex;
             background: var(--sec-bg);
@@ -44,25 +40,15 @@
             font-weight: 600;
             font-size: 14px;
             cursor: pointer;
-            transition: 0.2s;
         }
-        .tab.active {
-            background: var(--btn-color);
-            color: var(--btn-text);
-        }
-
+        .tab.active { background: var(--btn-color); color: var(--btn-text); }
         .input-group {
             background: var(--sec-bg);
             padding: 14px;
             border-radius: 14px;
             margin-bottom: 16px;
         }
-        .input-group label {
-            display: block;
-            font-size: 13px;
-            color: var(--hint-color);
-            margin-bottom: 6px;
-        }
+        .input-group label { display: block; font-size: 13px; color: var(--hint-color); margin-bottom: 6px; }
         .input-group input {
             width: 100%;
             box-sizing: border-box;
@@ -74,7 +60,6 @@
             font-size: 16px;
             outline: none;
         }
-
         .grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -88,12 +73,8 @@
             padding: 14px;
             text-align: center;
             cursor: pointer;
-            transition: 0.2s;
         }
-        .card.selected {
-            border-color: var(--btn-color);
-            background: rgba(51, 144, 236, 0.15);
-        }
+        .card.selected { border-color: var(--btn-color); background: rgba(51, 144, 236, 0.15); }
         .card .title { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
         .card .price { font-size: 13px; color: var(--hint-color); }
         .hidden { display: none; }
@@ -123,6 +104,7 @@
 
 <script>
     const tg = window.Telegram.WebApp;
+    tg.ready();
     tg.expand();
 
     const CATALOG = {
@@ -150,21 +132,20 @@
     };
 
     let currentType = 'stars';
-    let selectedItem = CATALOG.stars;
+    let selectedItem = CATALOG.stars.at(0);
 
-    // Foydalanuvchi username bo'lsa avtomat to'ldirish
-    if (tg.initDataUnsafe?.user?.username) {
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
         document.getElementById('username').value = '@' + tg.initDataUnsafe.user.username;
     }
 
     function renderItems() {
         ['stars', 'prem', 'gift'].forEach(type => {
-            const container = document.getElementById(`${type}-list`);
+            const container = document.getElementById(type + '-list');
             container.innerHTML = '';
-            CATALOG[type].forEach((item, index) => {
+            CATALOG[type].forEach(item => {
                 const div = document.createElement('div');
                 div.className = 'card' + (type === currentType && item.id === selectedItem.id ? ' selected' : '');
-                div.innerHTML = `<div class="title">${item.title}</div><div class="price">${item.price.toLocaleString()} so'm</div>`;
+                div.innerHTML = '<div class="title">' + item.title + '</div><div class="price">' + item.price.toLocaleString() + ' so\'m</div>';
                 div.onclick = () => selectItem(type, item, div);
                 container.appendChild(div);
             });
@@ -174,24 +155,24 @@
 
     function switchTab(type, el) {
         currentType = type;
-        selectedItem = CATALOG[type];
+        selectedItem = CATALOG[type].at(0);
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         el.classList.add('active');
         ['stars', 'prem', 'gift'].forEach(t => {
-            document.getElementById(`${t}-list`).classList.toggle('hidden', t !== type);
+            document.getElementById(t + '-list').classList.toggle('hidden', t !== type);
         });
         renderItems();
     }
 
     function selectItem(type, item, el) {
         selectedItem = item;
-        document.querySelectorAll(`#${type}-list .card`).forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('#' + type + '-list .card').forEach(c => c.classList.remove('selected'));
         el.classList.add('selected');
         updateMainButton();
     }
 
     function updateMainButton() {
-        tg.MainButton.setText(`SOTIB OLISH — ${selectedItem.price.toLocaleString()} SO'M`);
+        tg.MainButton.setText('SOTIB OLISH — ' + selectedItem.price.toLocaleString() + ' SO\'M');
         tg.MainButton.show();
     }
 
@@ -201,14 +182,13 @@
             tg.showAlert("Iltimos, to'g'ri @username kiriting!");
             return;
         }
-        const payload = JSON.stringify({
+        tg.sendData(JSON.stringify({
             type: currentType,
             id: selectedItem.id,
             title: selectedItem.title,
             price: selectedItem.price,
             username: username
-        });
-        tg.sendData(payload);
+        }));
     });
 
     renderItems();
